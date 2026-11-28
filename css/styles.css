@@ -17,13 +17,16 @@ button{border:0;border-radius:14px;background:var(--green);color:white;padding:1
 .days{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.day{background:var(--cream);border:1.5px solid var(--line);border-radius:20px;padding:17px;box-shadow:var(--shadow)}.day h4{margin:0 0 10px;color:var(--green);font-size:18px}.meal{padding:9px 0;border-top:1px solid #edf0e3;font-size:13px;line-height:1.45}.meal b{display:block;color:#477044;font-size:12px;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px}.meal em{display:block;color:#788477;font-style:normal;font-size:12px;margin-top:3px}
 .tag{display:inline-block;background:#e5f2cf;color:#396d34;padding:5px 9px;border-radius:20px;font-size:11px;font-weight:800}
 .menu-controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}.menu-controls .card{padding:15px}.menu-controls label{margin-top:0}
-footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}.app-header
 @media(max-width:760px){.layout{grid-template-columns:1fr}.days{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}nav{width:100%}.fields{grid-template-columns:1fr 1fr}.menu-controls{grid-template-columns:1fr}}
 :root{--green:#205b31;--green2:#398044;--lime:#c8e889;--pale:#f0f7d9;--cream:#fffef0;--ink:#243d2b;--muted:#6d7d69;--line:#c8dcae;--shadow:0 6px 0 #dce8c8;--coral:#e78b70;--gold:#e7c45c;--sky:#83bdca}
 body{min-height:100vh;background:#f2f6dc;color:var(--ink);font-family:"Trebuchet MS",ui-rounded,system-ui,sans-serif;padding-bottom:90px}
 .app-header{max-width:520px;margin:auto;padding:12px 18px 6px;background:#f2f6dc;border:0}
-.app-header .top{position:relative;max-width:none;display:flex;align-items:center;justify-content:center;gap:8px}
-.app-header .brand{gap:8px;text-decoration:none}
+.app-header .top{position:relative;max-width:none;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.app-header .brand{gap:8px;text-decoration:none;justify-content:center}
+.header-logo{display:block;flex:none;object-fit:contain}
+.header-logo-school{width:44px;height:44px;border-radius:7px}
+.header-logo-olympics{width:58px;height:44px;border-radius:6px}
 .app-header .brand h1{margin:0;color:var(--green);font-family:"Arial Rounded MT Bold","Trebuchet MS",ui-rounded,sans-serif;font-size:24px;font-weight:900;letter-spacing:1.2px;text-transform:uppercase;text-shadow:1px 2px 0 #c8e889}
 .app-header .brand p{font-size:11px}
 .broki-symbols{position:absolute;width:0;height:0;overflow:hidden}
@@ -170,7 +173,8 @@ button{border-radius:16px}
 .meal-card:nth-child(5n+3) .food-icon{background:#c7e4dc}
 .meal-card:nth-child(5n+4) .food-icon{background:#f4df9c}
 .meal-card:nth-child(5n) .food-icon{background:#d7cde8}
-@media(prefers-reduced-motion:reduce){.bottom-nav a,.bottom-nav a span{transition:none}.broki-doll.pop{animation:none}}
+.games-view{order:3;display:flex;flex-direction:column;gap:14px}.harvest-status{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.harvest-status div{padding:9px 12px;border-radius:13px;background:#eef5d9;text-align:center}.harvest-status span{display:block;color:var(--muted);font-size:11px;font-weight:800}.harvest-status strong{display:block;margin-top:2px;color:var(--green);font-size:21px}.harvest-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.harvest-board button{width:auto;height:74px;margin:0;padding:0;border:1.5px solid #d3dfbd;border-radius:15px;background:#f5f7e7;color:#91a17f;font-size:28px;box-shadow:0 3px 0 #dde6c8;transform:none}.harvest-board button.broccoli{background:#dcefae;border-color:#91b85f}.harvest-board button.other-crop{background:#f7ead0;border-color:#dcc27f}.harvest-board button:disabled{cursor:default}.harvest-message{min-height:34px;margin:10px 0 8px;padding:8px 10px;border-radius:12px;background:#eef5d9;color:#41603c;font-size:12px;font-weight:700;text-align:center}.harvest-start{margin:0}.games-view.view-hidden{display:none!important}
+@media(prefers-reduced-motion:reduce){.bottom-nav a,.bottom-nav a span{transition:none}.broki-doll.pop{animation:none}.harvest-board button{transition:none}}
 footer{max-width:520px;margin:0 auto;color:#71806c;padding:22px 10px 102px}
 @keyframes arrive{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 @keyframes brokiPop{0%{transform:scale(.94) rotate(-2deg)}55%{transform:scale(1.05) rotate(2deg)}100%{transform:scale(1) rotate(0)}}

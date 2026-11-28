@@ -3,11 +3,11 @@ const $=id=>document.getElementById(id);
 const avatarMarkup='<svg class="broki-svg broki-mini" viewBox="0 0 180 220" aria-hidden="true" focusable="false"><use href="#broki-avatar"></use></svg>';
 const homeFoodGrid=document.querySelector(".home-food-grid");
 homeFoodGrid.innerHTML=`
- <article class="food-card"><img src="assets/food/trucha-a-la-plancha.jpg" alt="Trucha a la plancha servida con ensalada y arroz" fetchpriority="high"><h4>Trucha a la plancha</h4></article>
- <article class="food-card"><img src="assets/food/sopa-de-quinua.jpg" alt="Sopa boliviana de quinua con hierbas frescas" loading="lazy"><h4>Sopa de quinua</h4></article>
- <article class="food-card"><img src="assets/food/ensalada-de-quinua.jpeg" alt="Ensalada de quinua con tomate, maíz y legumbres" loading="lazy"><h4>Ensalada de quinua</h4></article>
- <article class="food-card"><img src="assets/food/sopa-de-mani.jpg" alt="Sopa de maní boliviana servida con papas" loading="lazy"><h4>Sopa de maní</h4></article>
- <article class="food-card"><img src="assets/food/chairo-paceno.jpg" alt="Chairo paceño, sopa tradicional de La Paz" loading="lazy"><h4>Chairo paceño</h4></article>`;
+ <article class="food-card"><img src="../assets/food/trucha-a-la-plancha.jpg" alt="Trucha a la plancha servida con ensalada y arroz" fetchpriority="high"><h4>Trucha a la plancha</h4></article>
+ <article class="food-card"><img src="../assets/food/sopa-de-quinua.jpg" alt="Sopa boliviana de quinua con hierbas frescas" loading="lazy"><h4>Sopa de quinua</h4></article>
+ <article class="food-card"><img src="../assets/food/ensalada-de-quinua.jpeg" alt="Ensalada de quinua con tomate, maíz y legumbres" loading="lazy"><h4>Ensalada de quinua</h4></article>
+ <article class="food-card"><img src="../assets/food/sopa-de-mani.jpg" alt="Sopa de maní boliviana servida con papas" loading="lazy"><h4>Sopa de maní</h4></article>
+ <article class="food-card"><img src="../assets/food/chairo-paceno.jpg" alt="Chairo paceño, sopa tradicional de La Paz" loading="lazy"><h4>Chairo paceño</h4></article>`;
 document.querySelector(".food-count").textContent="5 platos";
 const foodCredits=document.createElement("p");
 foodCredits.className="food-gallery-credits";
@@ -239,7 +239,7 @@ const appViews=[
  {name:"home",element:$("home")},
  {name:"menu",element:$("menu")},
  {name:"data",element:$("calculadora").closest(".layout")},
- {name:"dressup",element:$("vestir")},
+ {name:"games",element:$("juegos")},
  {name:"tastes",element:$("preferencias")}
 ];
 const bottomNavLinks=[...document.querySelectorAll(".bottom-nav a")];
@@ -291,6 +291,55 @@ document.querySelectorAll(".wardrobe-tab").forEach(tab=>tab.addEventListener("cl
  if(firstOption)firstOption.focus({preventScroll:true});
 }));
 document.querySelectorAll(".wardrobe-option").forEach(option=>option.addEventListener("click",()=>updateWardrobe(option)));
+let harvestTimer=null,harvestScore=0,harvestTime=20,harvestRunning=false;
+function refillHarvestBoard(){
+ document.querySelectorAll("#harvestBoard button").forEach(button=>{
+  const isBroccoli=Math.random()<.38;
+  const crop=isBroccoli?"🥦":["🥕","🍅","🌽","🧅"][Math.floor(Math.random()*4)];
+  button.textContent=crop;
+  button.dataset.crop=isBroccoli?"broccoli":"other";
+  button.className=isBroccoli?"broccoli":"other-crop";
+  button.disabled=!harvestRunning;
+  button.setAttribute("aria-label",isBroccoli?"Brócoli, recolectar":"Otro cultivo");
+ });
+}
+function finishHarvest(){
+ harvestRunning=false;
+ clearInterval(harvestTimer);
+ harvestTimer=null;
+ document.querySelectorAll("#harvestBoard button").forEach(button=>button.disabled=true);
+ $("harvestMessage").textContent=harvestScore>=15?`¡Excelente cosecha! Broki reunió ${harvestScore} puntos.`:`Cosecha terminada: ${harvestScore} puntos. ¡Inténtalo de nuevo!`;
+ $("startHarvest").textContent="Jugar otra vez";
+}
+$("startHarvest").addEventListener("click",()=>{
+ clearInterval(harvestTimer);
+ harvestRunning=true;harvestScore=0;harvestTime=20;
+ $("harvestScore").textContent="0";
+ $("harvestTime").textContent="20 s";
+ $("harvestMessage").textContent="¡A cosechar! Toca solo los brócolis.";
+ $("startHarvest").textContent="Cosecha en curso";
+ refillHarvestBoard();
+ harvestTimer=setInterval(()=>{
+  harvestTime-=1;
+  $("harvestTime").textContent=`${harvestTime} s`;
+  if(harvestTime<=0)finishHarvest();
+ },1000);
+});
+$("harvestBoard").addEventListener("click",event=>{
+ const button=event.target.closest("button[data-crop]");
+ if(!harvestRunning||!button)return;
+ if(button.dataset.crop==="broccoli"){
+  harvestScore+=1;
+  $("harvestScore").textContent=String(harvestScore);
+  $("harvestMessage").textContent="¡Muy bien! Brócoli para Broki.";
+ }else{
+  harvestScore=Math.max(0,harvestScore-1);
+  $("harvestScore").textContent=String(harvestScore);
+  $("harvestMessage").textContent="Ese no es brócoli. ¡Busca el verde!";
+ }
+ refillHarvestBoard();
+});
+document.querySelectorAll("#harvestBoard button").forEach(button=>{button.textContent="?";button.disabled=true;});
 $("days").addEventListener("click",event=>{
  const button=event.target.closest(".meal-arrow");
  if(!button)return;
