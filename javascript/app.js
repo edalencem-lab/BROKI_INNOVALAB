@@ -321,7 +321,7 @@ function updateAccessControls(){
  });
  document.body.classList.toggle("games-only",accessMode==="games-only");
 }
-function startAccess(mode){
+function startAccess(mode,initialView="home",initialHash="#home"){
  accessMode=mode;
  if(mode==="guided"){
   navigationStage=1;
@@ -332,13 +332,18 @@ function startAccess(mode){
   $("harvestMessage").textContent="Por ahora, ¡a jugar con Broki! Puedes cosechar o cambiarle el look.";
   updateAccessControls();
  }
- setActiveView("home","#home");
+ setActiveView(initialView,initialHash);
 }
 $("entryGateForm").addEventListener("submit",event=>{
  event.preventDefault();
- startAccess($("entryAnswer").value==="none"?"guided":"games-only");
+ const answer=$("entryAnswer").value;
+ if(answer==="none"){
+  startAccess("guided","home","#home");
+ }else{
+  startAccess("games-only","games","#juegos");
+ }
 });
-$("playOnlyButton").addEventListener("click",()=>startAccess("games-only"));
+$("playOnlyButton").addEventListener("click",()=>startAccess("games-only","games","#juegos"));
 function viewForHash(hash){
  if(hash==="#inicio")return "home";
  const target=$(hash.slice(1));
