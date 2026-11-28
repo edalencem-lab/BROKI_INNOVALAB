@@ -327,13 +327,12 @@ function startAccess(mode){
   navigationStage=1;
   $("entryGate").hidden=true;
   updateAccessControls();
-  setActiveView("data","#calculadora");
  }else{
   $("entryGate").hidden=true;
   $("harvestMessage").textContent="Por ahora, ¡a jugar con Broki! Puedes cosechar o cambiarle el look.";
   updateAccessControls();
-  setActiveView("games","#juegos");
  }
+ setActiveView("home","#home");
 }
 $("entryGateForm").addEventListener("submit",event=>{
  event.preventDefault();
