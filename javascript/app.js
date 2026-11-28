@@ -1,4 +1,5 @@
 let profile=null;
+let accessMode="pending",navigationStage=0;
 const $=id=>document.getElementById(id);
 const avatarMarkup='<svg class="broki-svg broki-mini" viewBox="0 0 180 220" aria-hidden="true" focusable="false"><use href="#broki-avatar"></use></svg>';
 const homeFoodGrid=document.querySelector(".home-food-grid");
@@ -70,13 +71,21 @@ const foods={
  {name:"Avena cocida con banana",cost:"low",likes:["fruit","dairy"],kcal:330,alt:"Pan integral con huevo y tomate"},
  {name:"Pan integral con huevo",cost:"low",likes:["eggs"],kcal:340,alt:"Avena con fruta de estación"},
  {name:"Yogur natural con avena y fruta",cost:"mid",likes:["dairy","fruit"],kcal:320,alt:"Api o leche con pan y queso"},
- {name:"Pan con queso fresco y papaya",cost:"low",likes:["dairy","fruit"],kcal:350,alt:"Tostadas con huevo"}
+ {name:"Pan con queso fresco y papaya",cost:"low",likes:["dairy","fruit"],kcal:350,alt:"Tostadas con huevo"},
+ {name:"Quinua con leche y manzana",cost:"mid",likes:["dairy","fruit"],kcal:360,alt:"Avena cocida con banana"},
+ {name:"Huminta al horno con queso",cost:"mid",likes:["dairy"],kcal:380,alt:"Pan integral con huevo"},
+ {name:"Tostadas con palta y huevo",cost:"mid",likes:["eggs","vegetables"],kcal:370,alt:"Yogur natural con avena y fruta"},
+ {name:"Api con pan y queso",cost:"low",likes:["dairy"],kcal:390,alt:"Pan con queso fresco y papaya"}
  ],
  snack:[
  {name:"Una fruta de estación",cost:"low",likes:["fruit"],kcal:100,alt:"Zanahoria en bastones"},
  {name:"Yogur natural",cost:"mid",likes:["dairy"],kcal:140,alt:"Una fruta de estación"},
  {name:"Maní o semillas (porción pequeña)",cost:"low",likes:[],kcal:170,alt:"Una banana"},
- {name:"Huevo duro y tomate",cost:"low",likes:["eggs","vegetables"],kcal:150,alt:"Fruta de estación"}
+ {name:"Huevo duro y tomate",cost:"low",likes:["eggs","vegetables"],kcal:150,alt:"Fruta de estación"},
+ {name:"Choclo con queso fresco",cost:"mid",likes:["dairy"],kcal:210,alt:"Una fruta de estación"},
+ {name:"Banana con avena",cost:"low",likes:["fruit"],kcal:160,alt:"Yogur natural"},
+ {name:"Pan integral con palta",cost:"low",likes:["vegetables"],kcal:190,alt:"Huevo duro y tomate"},
+ {name:"Queso fresco con uvas",cost:"mid",likes:["dairy","fruit"],kcal:180,alt:"Maní o semillas (porción pequeña)"}
  ],
  lunch:[
  {name:"Pollo a la plancha con arroz y ensalada",cost:"mid",likes:["chicken","vegetables"],kcal:560,alt:"Lentejas guisadas con arroz"},
@@ -84,35 +93,65 @@ const foods={
  {name:"Carne de res magra con papa y ensalada",cost:"high",likes:["beef","vegetables"],kcal:570,alt:"Garbanzos guisados con arroz"},
  {name:"Pescado a la plancha con papa y verduras",cost:"high",likes:["fish","vegetables"],kcal:520,alt:"Tortilla de huevo con papa y ensalada"},
  {name:"Porotos con arroz y ensalada",cost:"low",likes:["legumes","vegetables"],kcal:550,alt:"Lentejas guisadas con arroz"},
- {name:"Tortilla de verduras con quinoa",cost:"mid",likes:["eggs","vegetables"],kcal:510,alt:"Guiso de lentejas con arroz"}
+ {name:"Tortilla de verduras con quinoa",cost:"mid",likes:["eggs","vegetables"],kcal:510,alt:"Guiso de lentejas con arroz"},
+ {name:"Sajta de pollo con papa y tunta",cost:"mid",likes:["chicken"],kcal:590,alt:"Guiso de lentejas con arroz y verduras"},
+ {name:"Silpancho casero con arroz y ensalada",cost:"high",likes:["beef","eggs","vegetables"],kcal:650,alt:"Porotos con arroz y ensalada"},
+ {name:"Garbanzos guisados con zapallo",cost:"low",likes:["legumes","vegetables"],kcal:520,alt:"Tortilla de verduras con quinoa"},
+ {name:"Trucha al horno con mote y ensalada",cost:"high",likes:["fish","vegetables"],kcal:570,alt:"Guiso de lentejas con arroz y verduras"},
+ {name:"Ají de lentejas con papa",cost:"low",likes:["legumes","vegetables"],kcal:530,alt:"Porotos con arroz y ensalada"},
+ {name:"Charquekan de soya con mote y huevo",cost:"mid",likes:["legumes","eggs"],kcal:560,alt:"Tortilla de verduras con quinoa"}
  ],
  dinner:[
  {name:"Sopa de verduras con huevo y pan",cost:"low",likes:["vegetables","eggs"],kcal:390,alt:"Tortilla de verduras con papa"},
  {name:"Ensalada de garbanzos, tomate y huevo",cost:"mid",likes:["legumes","vegetables","eggs"],kcal:420,alt:"Sopa de verduras con huevo"},
  {name:"Pollo salteado con verduras y arroz",cost:"mid",likes:["chicken","vegetables"],kcal:450,alt:"Porotos con verduras"},
  {name:"Tortilla de papa y ensalada",cost:"low",likes:["eggs","vegetables"],kcal:430,alt:"Sopa de zapallo y pan integral"},
- {name:"Quinoa con verduras y queso fresco",cost:"mid",likes:["vegetables","dairy"],kcal:440,alt:"Lentejas con verduras"}
+ {name:"Quinoa con verduras y queso fresco",cost:"mid",likes:["vegetables","dairy"],kcal:440,alt:"Lentejas con verduras"},
+ {name:"Sopa de maní con verduras y papa",cost:"mid",likes:["legumes","vegetables"],kcal:460,alt:"Sopa de verduras con huevo y pan"},
+ {name:"Crema de zapallo con tostadas",cost:"low",likes:["vegetables"],kcal:370,alt:"Ensalada de garbanzos, tomate y huevo"},
+ {name:"Pasta integral con tomate y queso",cost:"mid",likes:["vegetables","dairy"],kcal:440,alt:"Quinoa con verduras y queso fresco"},
+ {name:"Tacos de porotos con tomate",cost:"low",likes:["legumes","vegetables"],kcal:420,alt:"Tortilla de papa y ensalada"}
  ]
 };
 const budgetRank={low:1,mid:2,high:3};
+let weeklyMenuTimer=null;
 function selectedLikes(){return [...document.querySelectorAll('input[name="likes"]:checked')].map(x=>x.value)}
+function currentWeek(){
+ const today=new Date();
+ const monday=new Date(today.getFullYear(),today.getMonth(),today.getDate()-((today.getDay()+6)%7));
+ const sunday=new Date(monday.getFullYear(),monday.getMonth(),monday.getDate()+6);
+ const seed=Math.floor(Date.UTC(monday.getFullYear(),monday.getMonth(),monday.getDate())/(7*24*60*60*1000));
+ const formatDate=date=>date.toLocaleDateString("es-BO",{day:"numeric",month:"long"});
+ const sameMonth=monday.getMonth()===sunday.getMonth()&&monday.getFullYear()===sunday.getFullYear();
+ const range=sameMonth
+  ?`del ${monday.getDate()} al ${formatDate(sunday)} de ${sunday.getFullYear()}`
+  :`del ${formatDate(monday)} al ${formatDate(sunday)} de ${sunday.getFullYear()}`;
+ return {seed,range};
+}
+function scheduleWeeklyMenuRefresh(){
+ clearTimeout(weeklyMenuTimer);
+ const now=new Date(),daysUntilMonday=(8-now.getDay())%7||7;
+ const nextMonday=new Date(now.getFullYear(),now.getMonth(),now.getDate()+daysUntilMonday);
+ weeklyMenuTimer=setTimeout(()=>{if(profile)renderPersonalMenu()},nextMonday-now);
+}
 function mealPick(type,day,likes,budget,dislikes,diet){
  let list=foods[type].filter(f=>budgetRank[f.cost]<=budgetRank[budget]);
  if(diet==="vegetarian") list=list.filter(f=>!f.likes.includes("chicken")&&!f.likes.includes("beef")&&!f.likes.includes("fish"));
  if(diet==="noFish") list=list.filter(f=>!f.likes.includes("fish"));
  if(diet==="noPork") list=list; // Las recetas de esta versión no incluyen cerdo.
+ const avoided=dislikes.split(",").map(s=>s.trim().toLowerCase()).filter(Boolean);
+ const withoutDislikes=list.filter(f=>!avoided.some(word=>(f.name+" "+f.alt).toLowerCase().includes(word)));
+ if(withoutDislikes.length) list=withoutDislikes;
  if(likes.length) {
   const preferred=list.filter(f=>f.likes.some(x=>likes.includes(x)));
   if(preferred.length) list=preferred;
  }
- const avoided=dislikes.split(",").map(s=>s.trim().toLowerCase()).filter(Boolean);
- list=list.filter(f=>!avoided.some(word=>(f.name+" "+f.alt).toLowerCase().includes(word)));
- if(!list.length) list=foods[type].filter(f=>budgetRank[f.cost]<=budgetRank[budget]);
  return list[(day*3+type.length)%list.length];
 }
 function renderPersonalMenu(){
  if(!profile){$("menuIntro").textContent="Primero completa tus datos y preferencias.";return;}
  const likes=selectedLikes(), budget=$("budget").value, diet=$("diet").value, dislikes=$("dislikes").value;
+ const week=currentWeek();
  const days=["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
  const types=[["Desayuno","breakfast"],["Media mañana","snack"],["Almuerzo","lunch"],["Merienda","snack"],["Cena","dinner"]];
  const factor=profile.pediatric?1:profile.target/profile.tdee;
@@ -124,7 +163,7 @@ function renderPersonalMenu(){
  $("days").innerHTML=days.map((day,i)=>{
   let meals=types.map(([label,type])=>{
    const mealIndex=all.length;
-   const item=mealPick(type,i+mealIndex,likes,budget,dislikes,diet);all.push(item);
+   const item=mealPick(type,i+mealIndex+week.seed,likes,budget,dislikes,diet);all.push(item);
    const portion=Math.max(.75,Math.min(1.3,factor));
     const portionText=profile.pediatric?"Porción orientativa; no calculada por la app":portion<.9?"Porción orientativa algo menor":portion>1.1?"Porción orientativa algo mayor":"Porción estándar orientativa";
   const kcalLabel=profile.pediatric?"":`<span class="kcal"> · ≈ ${item.kcal} kcal</span>`;
@@ -142,8 +181,9 @@ function renderPersonalMenu(){
   $("dayTabs").querySelectorAll(".day-tab").forEach(tab=>tab.setAttribute("aria-pressed",String(tab===button)));
   $("days").querySelectorAll("[data-day-panel]").forEach(panel=>panel.classList.toggle("active",panel.dataset.dayPanel===button.dataset.day));
  }));
- $("menuIntro").textContent=profile.pediatric?`Menú general por preferencias · sin cálculo de calorías para menores · Presupuesto ${$("budget").selectedOptions[0].text}`:`Menú orientativo · ${Math.round(profile.target).toLocaleString("es-BO")} kcal/día estimadas · Presupuesto ${$("budget").selectedOptions[0].text}`;
- $("menuNotice").textContent=profile.pediatric?"Este menú es general y no está calculado para el crecimiento de un menor. La app no filtra ingredientes por alergias; verifica cada receta y consulta con un profesional de salud.":`Broki priorizó opciones ${budget==="low"?"económicas":budget==="mid"?"de costo moderado":"variadas"} y tus alimentos preferidos. Las porciones sugeridas son aproximadas; el menú no calcula con precisión las calorías reales de cada preparación.`;
+ $("menuIntro").textContent=profile.pediatric?`Menú general por preferencias · sin cálculo de calorías para menores · Presupuesto ${$("budget").selectedOptions[0].text} · Semana ${week.range}`:`Menú orientativo · ${Math.round(profile.target).toLocaleString("es-BO")} kcal/día estimadas · Presupuesto ${$("budget").selectedOptions[0].text} · Semana ${week.range}`;
+ $("menuNotice").textContent=profile.pediatric?"El menú cambia automáticamente cada semana y prioriza tus preferencias. Es general y no está calculado para el crecimiento de un menor. La app no filtra ingredientes por alergias; verifica cada receta y consulta con un profesional de salud.":`El menú cambia automáticamente cada semana. Broki priorizó opciones ${budget==="low"?"económicas":budget==="mid"?"de costo moderado":"variadas"} y tus alimentos preferidos. Las porciones sugeridas son aproximadas; el menú no calcula con precisión las calorías reales de cada preparación.`;
+ scheduleWeeklyMenuRefresh();
 }
 function updateAgeFields(){
  const ageValue=$("age").value;
@@ -160,6 +200,11 @@ function updateAgeFields(){
  $("goal").required=!pediatric;
  if(profile){
   profile=null;
+  if(accessMode==="guided"){
+   navigationStage=1;
+   updateAccessControls();
+   setActiveView("data","#calculadora");
+  }
   $("results").classList.add("hidden");
   $("emptyState").classList.remove("hidden");
   $("days").innerHTML="";
@@ -202,6 +247,7 @@ $("profileForm").addEventListener("submit",e=>{
   $("childMetric").classList.remove("hidden");
   $("emptyState").classList.add("hidden");
   $("results").classList.remove("hidden");
+  if(accessMode==="guided"){navigationStage=Math.max(navigationStage,2);updateAccessControls();}
   $("resultCard").scrollIntoView({behavior:"smooth",block:"nearest"});
   return;
  }
@@ -224,11 +270,14 @@ $("profileForm").addEventListener("submit",e=>{
  document.querySelectorAll(".adult-only").forEach(node=>node.classList.remove("hidden"));
  $("bmiNote").textContent=bmiAdvice+" El objetivo energético es una estimación educativa, no una dieta terapéutica. Si tienes una condición médica, embarazo, antecedentes de trastornos alimentarios o necesidades especiales, consulta a un nutricionista.";
  $("emptyState").classList.add("hidden");$("results").classList.remove("hidden");
+ if(accessMode==="guided"){navigationStage=Math.max(navigationStage,2);updateAccessControls();}
  $("resultCard").scrollIntoView({behavior:"smooth",block:"nearest"});
 });
 $("generate").addEventListener("click",()=>{
  if(!profile){alert("Primero completa tus datos y calcula tus resultados.");setActiveView("data","#calculadora");return;}
- renderPersonalMenu();setActiveView("menu","#menu");
+ renderPersonalMenu();
+ if(accessMode==="guided"){navigationStage=Math.max(navigationStage,3);updateAccessControls();}
+ setActiveView("menu","#menu");
 });
 ["diet","budget","dislikes","allergies"].forEach(id=>$(id).addEventListener("change",()=>{if(profile)renderPersonalMenu()}));
 document.querySelectorAll('input[name="likes"]').forEach(x=>x.addEventListener("change",()=>{if(profile)renderPersonalMenu()}));
@@ -243,6 +292,54 @@ const appViews=[
  {name:"tastes",element:$("preferencias")}
 ];
 const bottomNavLinks=[...document.querySelectorAll(".bottom-nav a")];
+function isViewAvailable(viewName){
+ if(accessMode==="pending")return false;
+ if(viewName==="games")return true;
+ if(accessMode==="games-only")return false;
+ if(viewName==="home")return true;
+ if(viewName==="data")return navigationStage>=1;
+ if(viewName==="tastes")return navigationStage>=2;
+ if(viewName==="menu")return navigationStage>=3;
+ return false;
+}
+function updateAccessControls(){
+ const labels={
+  1:"Paso 1 de 3: completa tus datos. Los juegos están disponibles siempre.",
+  2:"Paso 2 de 3: elige tus gustos y presupuesto. Los juegos están disponibles siempre.",
+  3:"Paso 3 de 3: tu plan está listo. Los juegos están disponibles siempre."
+ };
+ if(accessMode==="guided"){
+  $("accessProgress").textContent=labels[navigationStage]||labels[1];
+ }else if(accessMode==="games-only"){
+  $("accessProgress").textContent="¡A jugar con Broki! Los juegos están disponibles para ti.";
+ }
+ document.querySelectorAll('a[href^="#"]').forEach(link=>{
+  const viewName=viewForHash(link.hash);
+  const locked=!viewName||!isViewAvailable(viewName);
+  link.setAttribute("aria-disabled",String(locked));
+  link.classList.toggle("step-locked",locked);
+ });
+ document.body.classList.toggle("games-only",accessMode==="games-only");
+}
+function startAccess(mode){
+ accessMode=mode;
+ if(mode==="guided"){
+  navigationStage=1;
+  $("entryGate").hidden=true;
+  updateAccessControls();
+  setActiveView("data","#calculadora");
+ }else{
+  $("entryGate").hidden=true;
+  $("harvestMessage").textContent="Por ahora, ¡a jugar con Broki! Puedes cosechar o cambiarle el look.";
+  updateAccessControls();
+  setActiveView("games","#juegos");
+ }
+}
+$("entryGateForm").addEventListener("submit",event=>{
+ event.preventDefault();
+ startAccess($("entryAnswer").value==="none"?"guided":"games-only");
+});
+$("playOnlyButton").addEventListener("click",()=>startAccess("games-only"));
 function viewForHash(hash){
  if(hash==="#inicio")return "home";
  const target=$(hash.slice(1));
@@ -250,7 +347,7 @@ function viewForHash(hash){
  return appViews.find(view=>view.element===target||view.element.contains(target))?.name||null;
 }
 function setActiveView(viewName,hash=location.hash,writeHistory=true){
- if(!appViews.some(view=>view.name===viewName))return;
+ if(!appViews.some(view=>view.name===viewName)||!isViewAvailable(viewName))return false;
  appViews.forEach(view=>view.element.classList.toggle("view-hidden",view.name!==viewName));
  bottomNavLinks.forEach(link=>{
   if(viewForHash(link.hash)===viewName)link.setAttribute("aria-current","page");
@@ -258,15 +355,24 @@ function setActiveView(viewName,hash=location.hash,writeHistory=true){
  });
  if(writeHistory&&hash&&location.hash!==hash)history.pushState({view:viewName},"",hash);
  window.scrollTo({top:0,behavior:writeHistory?"smooth":"auto"});
+ return true;
 }
 document.querySelectorAll('a[href^="#"]').forEach(link=>link.addEventListener("click",event=>{
  const viewName=viewForHash(link.hash);
  if(!viewName)return;
  event.preventDefault();
+ if(!isViewAvailable(viewName))return;
  setActiveView(viewName,link.hash,true);
 }));
-window.addEventListener("popstate",()=>setActiveView(viewForHash(location.hash)||"home",location.hash));
-setActiveView(viewForHash(location.hash)||"home",location.hash);
+window.addEventListener("popstate",()=>{
+ const requestedView=viewForHash(location.hash)||"home";
+ if(!setActiveView(requestedView,location.hash)){
+  const currentView=appViews.find(view=>!view.element.classList.contains("view-hidden"));
+  const currentHash=currentView?.name==="games"?"#juegos":currentView?.name==="data"?"#calculadora":currentView?.name==="tastes"?"#preferencias":currentView?.name==="menu"?"#menu":"#home";
+  history.replaceState({view:currentView?.name||"home"},"",currentHash);
+ }
+});
+appViews.forEach(view=>view.element.classList.add("view-hidden"));
 function updateWardrobe(option){
  const kind=option.dataset.kind;
  document.querySelectorAll(`.wardrobe-option[data-kind="${kind}"]`).forEach(item=>item.setAttribute("aria-pressed",String(item===option)));

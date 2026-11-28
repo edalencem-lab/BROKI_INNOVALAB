@@ -4,6 +4,7 @@ Organicen el proyecto con esta estructura:
 
 ```text
 Broki/
+├── .vscode             # Autoguardado del proyecto
 ├── index.html          # Estructura de las pantallas
 ├── css/
 │   └── styles.css      # Estilos y adaptación a pantallas

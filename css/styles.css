@@ -179,3 +179,72 @@ footer{max-width:520px;margin:0 auto;color:#71806c;padding:22px 10px 102px}
 @keyframes arrive{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 @keyframes brokiPop{0%{transform:scale(.94) rotate(-2deg)}55%{transform:scale(1.05) rotate(2deg)}100%{transform:scale(1) rotate(0)}}
 @media(min-width:761px){body{background:#e8efd9}.app-header{padding-top:18px}main{padding-top:14px}.hero-banner{min-height:160px}.hero h2{font-size:31px}}
+.entry-gate{position:fixed;z-index:20;inset:0;display:grid;place-items:center;padding:20px;background:#1f432fdd}
+.entry-gate[hidden]{display:none}
+.entry-gate-card{width:min(100%,390px);padding:26px;border:2px solid #d5e8b6;border-radius:26px;background:#fffef0;text-align:center;box-shadow:0 12px 0 #173b2c55}
+.entry-gate-mascot{font-size:46px}
+.entry-gate-kicker{margin:4px 0;color:#6b8c43;font-size:12px;font-weight:900;letter-spacing:1px;text-transform:uppercase}
+.entry-gate-card h2{margin:0 0 10px;color:var(--green);font-size:25px}
+.entry-gate-card>p:not(.entry-gate-kicker){color:#53664d;line-height:1.5}
+.entry-gate-card label{text-align:left}
+.entry-gate-card button{margin-top:14px}
+.entry-gate-card .entry-gate-games{margin-top:9px;background:#e5f1d4;color:var(--green);border:1px solid var(--line)}
+.entry-gate-note{margin-bottom:0;font-size:12px}
+.access-progress{margin:0 0 10px;color:#577047;font-size:12px;line-height:1.4}
+.usage-guide a.step-locked{opacity:.48;cursor:not-allowed}
+.bottom-nav a[aria-disabled="true"]{opacity:.42;cursor:not-allowed}
+.games-only .app-header,.games-only footer,.games-only .bottom-nav a:not([href="#juegos"]){display:none!important}
+.games-only .bottom-nav{grid-template-columns:1fr}
+.games-only .bottom-nav a[href="#juegos"]{grid-column:1}
+@media(min-width:700px){
+ body{padding-bottom:104px}
+ .app-header{max-width:900px;padding:18px 28px 10px}
+ .app-header .top{flex-direction:row;gap:18px}
+ .app-header .brand h1{font-size:28px}
+ .header-logo-school{width:52px;height:52px}
+ .header-logo-olympics{width:70px;height:52px}
+ main{max-width:900px;padding:20px 28px 120px;gap:22px}
+ .hero{width:100%}
+ .hero-banner{min-height:180px;padding:25px 170px 25px 30px;border-radius:38px}
+ .hero-copy{max-width:400px}
+ .hero-copy p{font-size:12px}
+ .hero h2{font-size:30px}
+ .hero-copy strong{font-size:19px}
+ .hero-character{right:22px;top:7px;width:135px;height:165px}
+ .home-food-grid{gap:12px}
+ .food-card:last-child:nth-child(odd){grid-column:auto;width:auto;justify-self:stretch}
+ .food-card img{aspect-ratio:1.45}
+ .food-card h4{font-size:14px}
+ .layout{grid-template-columns:1fr;gap:16px;margin:0}
+ .card{padding:22px}
+ .games-view{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+ .bottom-nav{width:min(100%,760px);gap:10px;padding-right:24px;padding-left:24px}
+ .bottom-nav a{font-size:12px}
+ footer{max-width:900px}
+}
+@media(min-width:960px){
+ .app-header{max-width:1200px;padding-right:40px;padding-left:40px}
+ main{max-width:1200px;padding-right:40px;padding-left:40px;gap:24px}
+ .hero-banner{min-height:205px;padding-left:42px}
+ .hero-character{right:35px;width:165px;height:190px}
+ .hero h2{font-size:34px}
+ .home-food-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+ .food-card h4{font-size:16px}
+ .layout{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+ .card{padding:24px}
+ .games-view{gap:18px}
+ .bottom-nav{width:min(100%,900px)}
+ footer{max-width:1200px}
+}
+@media(max-width:380px){
+ .app-header{padding-right:12px;padding-left:12px}
+ .header-logo-school{width:36px;height:36px}
+ .header-logo-olympics{width:48px;height:36px}
+ .app-header .brand h1{font-size:21px}
+ .app-header .brand p{font-size:10px}
+ main{padding-right:12px;padding-left:12px}
+ .card{padding:15px}
+ .meal-card{grid-template-columns:58px minmax(0,1fr) 24px;gap:7px;padding:8px}
+ .bottom-nav{gap:1px;padding-right:5px;padding-left:5px}
+ .bottom-nav a{font-size:9px}
+}
